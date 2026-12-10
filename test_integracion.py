@@ -1,10 +1,17 @@
 
-import pytest
 from eco_pay import procesar_pago
-from base_datos import debitar_saldo, SALDOS_DB
+from base_datos import SALDOS_DB, debitar_saldo, reiniciar_saldos
 
 def test_integracion_pago_exitoso():
-    pago = procesar_pago(200.0, "CTA-001", "CODIGO_ECO2026")
-    assert pago["estado"] == "APROBADO"
-    saldo_nuevo = debitar_saldo("CTA-001", 200.0)
-    assert saldo_nuevo == 300.0
+    reiniciar_saldos()
+
+    res = procesar_pago(200.0, "CTA001", "CODIGO_ECO2026")
+
+    assert res["estado"] == "APROBADO"
+
+    saldo_inicial = SALDOS_DB["CTA001"]
+
+    resultado = debitar_saldo("CTA001", 200.0)
+
+    assert resultado is True
+    assert SALDOS_DB["CTA001"] == saldo_inicial - 200.0
